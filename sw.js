@@ -1,5 +1,5 @@
 const cachePrefix = "hibi-planner-shell-";
-const cacheName = cachePrefix + "v18";
+const cacheName = cachePrefix + "v19";
 const pageUrl = new URL("index.html", self.registration.scope).href;
 const assets = [
   "index.html",

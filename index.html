@@ -14,6 +14,7 @@
 </head>
 <body>
   <aside id="sidebar" class="sidebar">
+    <button id="close-sidebar" type="button" hidden>× 閉じる</button>
     <button id="rename" class="brand" type="button">
       <span class="brand-icon" aria-hidden="true">日</span>
       <span id="planner-name">日々の計画</span>
@@ -29,6 +30,7 @@
     <button id="edit-colors" type="button">配色を変更</button>
     <p>データはこのブラウザに保存されます。</p>
   </aside>
+  <div id="sidebar-backdrop" aria-hidden="true" hidden></div>
   <main>
     <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" hidden>
       <span class="sidebar-toggle-icon" aria-hidden="true"></span>

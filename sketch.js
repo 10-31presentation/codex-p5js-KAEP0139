@@ -13,6 +13,8 @@ const status = find("#status");
 const sidebar = find("#sidebar");
 const sidebarToggle = find("#sidebar-toggle");
 const narrowLayout = window.matchMedia("(max-width: 720px)");
+const sidebarClose = find("#close-sidebar");
+const sidebarBackdrop = find("#sidebar-backdrop");
 const views = { month: "カレンダー", all: "すべての項目", tasks: "未完了タスク", hidden: "非表示のタスク", goals: "目標" };
 const itemTypes = { task: "タスク", event: "予定", goal: "目標" };
 let selectedGoalId = null;
@@ -141,7 +143,16 @@ function setSidebarOpen(open) {
   sidebar.hidden = !open;
   document.body.classList.toggle("sidebar-closed", !open);
   sidebarToggle.setAttribute("aria-expanded", String(open));
+  const drawerOpen = open && narrowLayout.matches;
+  sidebarClose.hidden = !drawerOpen;
+  sidebarBackdrop.hidden = !drawerOpen;
+  find("main").inert = drawerOpen;
   find("#sidebar-toggle-label").textContent = open ? "メニューを閉じる" : "メニューを開く";
+}
+
+function closeSidebar() {
+  setSidebarOpen(false);
+  sidebarToggle.focus();
 }
 
 function chooseDay(day) {
@@ -471,8 +482,7 @@ document.querySelectorAll("[data-view]").forEach((button) => {
     view = button.dataset.view;
     render();
     if (narrowLayout.matches) {
-      setSidebarOpen(false);
-      sidebarToggle.focus();
+      closeSidebar();
     }
   });
 });
@@ -483,9 +493,11 @@ sidebarToggle.addEventListener("click", () => {
 });
 sidebar.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  setSidebarOpen(false);
-  sidebarToggle.focus();
+  closeSidebar();
 });
+sidebarClose.addEventListener("click", closeSidebar);
+sidebarBackdrop.addEventListener("click", closeSidebar);
+narrowLayout.addEventListener("change", () => setSidebarOpen(!sidebar.hidden));
 find("#add").addEventListener("click", () => openEditor());
 find("#goal-select").addEventListener("change", (event) => {
   selectedGoalId = event.target.value;
