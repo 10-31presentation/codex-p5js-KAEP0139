@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="タスクと予定をひとつのカレンダーで管理">
+  <meta name="theme-color" content="#102e28">
+  <title>日々の計画</title>
+  <link rel="manifest" id="app-manifest">
+  <link rel="icon" type="image/png" href="icons/planner-192.png">
+  <link rel="apple-touch-icon" href="icons/planner-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="sketch.js" defer></script>
+</head>
+<body>
+  <aside id="sidebar" class="sidebar">
+    <button id="rename" class="brand" type="button">
+      <span class="brand-icon" aria-hidden="true">日</span>
+      <span id="planner-name">日々の計画</span>
+      <span class="brand-edit">編集</span>
+    </button>
+    <nav aria-label="表示切り替え">
+      <button type="button" data-view="month" aria-pressed="true">カレンダー</button>
+      <button type="button" data-view="all" aria-pressed="false">すべての項目</button>
+      <button type="button" data-view="tasks" aria-pressed="false">未完了タスク</button>
+      <button type="button" data-view="goals" aria-pressed="false">目標</button>
+      <button type="button" data-view="hidden" aria-pressed="false">非表示のタスク</button>
+    </nav>
+    <button id="edit-colors" type="button">配色を変更</button>
+    <p>データはこのブラウザに保存されます。</p>
+  </aside>
+  <main>
+    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" hidden>
+      <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+      <span id="sidebar-toggle-label">メニューを閉じる</span>
+    </button>
+    <header class="page-header">
+      <div><p id="today-label"></p><h1 id="view-title">カレンダー</h1></div>
+      <div class="page-actions">
+        <div class="history-actions" role="group" aria-label="操作履歴">
+          <button id="undo" type="button" aria-label="元に戻す" title="元に戻す" disabled>←</button>
+          <button id="redo" type="button" aria-label="やり直す" title="やり直す" disabled>→</button>
+        </div>
+        <button id="add" class="primary" type="button">＋ 新規登録</button>
+      </div>
+    </header>
+    <section class="panel reminder" aria-label="翌日のタスク通知">
+      <div>
+        <p id="reminder-message" role="status">毎日18時以降に翌日のタスクをお知らせします。</p>
+        <p id="reminder-permission" role="status"></p>
+      </div>
+      <button id="enable-reminder" type="button" hidden>端末通知を許可</button>
+      <button id="view-tomorrow" type="button" hidden>翌日のタスクを見る</button>
+    </section>
+    <div id="workspace" class="workspace">
+      <section id="calendar-panel" class="panel" aria-labelledby="month-title">
+        <header class="panel-header">
+          <h2 id="month-title"></h2>
+          <div class="month-actions">
+            <button type="button" id="today">今日</button>
+            <button type="button" id="previous" aria-label="前の月">‹</button>
+            <button type="button" id="next" aria-label="次の月">›</button>
+          </div>
+        </header>
+        <div class="weekdays" aria-hidden="true">
+          <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+        </div>
+        <div id="calendar"></div>
+        <footer class="legend"><span class="task">タスク</span><span class="event">予定</span><span class="goal">目標</span><span class="done">完了</span></footer>
+      </section>
+      <section id="goal-panel" class="panel goal-panel" aria-label="目標までの残り日数" hidden>
+        <label>目標<select id="goal-select"></select></label>
+        <div class="goal-summary">
+          <div><p id="goal-date"></p><p id="goal-countdown"></p></div>
+          <button id="edit-goal" type="button">目標を編集</button>
+        </div>
+        <p id="goal-notes"></p>
+      </section>
+      <section class="panel agenda" aria-labelledby="agenda-title">
+        <header class="panel-header"><h2 id="agenda-title"></h2></header>
+        <ul id="items"></ul>
+        <p id="empty"></p>
+        <button id="add-day" type="button">＋ この日に登録</button>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <dialog id="color-editor" aria-labelledby="color-editor-title">
+    <form id="color-form">
+      <header><h2 id="color-editor-title">配色を変更</h2></header>
+      <label>サイドバーの色
+        <select id="sidebar-color">
+          <option value="#102e28">深緑（初期設定）</option>
+          <option value="#203653">紺</option>
+          <option value="#452c53">紫</option>
+          <option value="#4a3027">茶</option>
+          <option value="#16464a">青緑</option>
+          <option value="#23477a">ロイヤルブルー</option>
+          <option value="#343561">藍紫</option>
+          <option value="#483449">プラム</option>
+          <option value="#633047">ワインレッド</option>
+          <option value="#663c2b">テラコッタ</option>
+          <option value="#424728">オリーブ</option>
+          <option value="#303943">チャコール</option>
+          <option value="#284936">フォレストグリーン</option>
+          <option value="#293e67">インディゴ</option>
+          <option value="#693532">赤レンガ</option>
+          <option value="#594521">ダークマスタード</option>
+        </select>
+      </label>
+      <label>画面の背景色
+        <select id="background-color">
+          <option value="#f1f5f1">淡い緑（初期設定）</option>
+          <option value="#eef4fb">淡い青</option>
+          <option value="#f5eff8">淡い紫</option>
+          <option value="#f7f3ea">淡いベージュ</option>
+          <option value="#e6f5ee">ミント</option>
+          <option value="#e5f4f5">アクア</option>
+          <option value="#e9edfa">ペリウィンクル</option>
+          <option value="#fbeef3">桜色</option>
+          <option value="#fceee5">ピーチ</option>
+          <option value="#f9f5d8">クリームイエロー</option>
+          <option value="#edf1dd">淡いオリーブ</option>
+          <option value="#edf0f3">ライトグレー</option>
+          <option value="#eaf4dd">若草色</option>
+          <option value="#e0effb">空色</option>
+          <option value="#f2e8f5">ライラック</option>
+          <option value="#eaf0ef">青みグレー</option>
+        </select>
+      </label>
+      <p id="color-error" class="form-error" role="alert"></p>
+      <footer><button id="cancel-colors" type="button">キャンセル</button><button class="primary" type="submit">保存</button></footer>
+    </form>
+  </dialog>
+  <dialog id="name-editor" aria-labelledby="name-editor-title">
+    <form id="name-form">
+      <header><h2 id="name-editor-title">名前とアイコンを編集</h2></header>
+      <label>名前<input id="name-input" required maxlength="40" autofocus></label>
+      <label>アイコン画像<input id="icon-file" type="file" accept="image/*" aria-describedby="icon-help"></label>
+      <p id="icon-help">プレビューで大きさを調整し、「アイコンを保存」を押してください。</p>
+      <div id="icon-adjustment" hidden>
+        <canvas id="icon-preview" width="144" height="144" role="img" aria-label="アイコンのプレビュー"></canvas>
+        <label for="icon-scale">画像の縮尺 <output id="icon-scale-value" for="icon-scale">100%</output></label>
+        <input id="icon-scale" type="range" min="25" max="300" step="5" value="100">
+        <button id="save-icon" type="button">アイコンを保存</button>
+      </div>
+      <button id="reset-icon" type="button" hidden>文字アイコンに戻す</button>
+      <p id="icon-error" class="form-error" role="alert"></p>
+      <p id="name-error" class="form-error" role="alert"></p>
+      <footer><button id="cancel-name" type="button">キャンセル</button><button class="primary" type="submit">保存</button></footer>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="item-form">
+      <header><h2 id="editor-title"></h2><button id="close" type="button" aria-label="閉じる">×</button></header>
+      <label>タイトル<input name="title" required maxlength="100" autofocus></label>
+      <div class="form-row">
+        <label>種類<select name="type"><option value="task">タスク</option><option value="event">予定</option><option value="goal">目標</option></select></label>
+        <label>日付<input name="date" type="date" required min="0001-01-01" max="9999-12-31"></label>
+        <label>時刻（任意）<input name="time" type="time"></label>
+      </div>
+      <div id="repeat-settings" hidden>
+        <label class="repeat-toggle">
+          <input name="weekly" type="checkbox" aria-describedby="repeat-description">
+          <span><strong>毎週繰り返す</strong><small id="repeat-description">開始日と同じ曜日に、終了月まで登録します。</small></span>
+        </label>
+        <label id="repeat-end" hidden>終了月（月末まで）
+          <input name="endMonth" type="month" placeholder="例 2027-03" inputmode="text">
+        </label>
+      </div>
+      <label>メモ（任意）<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <p id="repeat-info" hidden></p>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <footer class="item-actions">
+        <button type="button" id="delete" class="danger">削除</button>
+        <button type="button" id="stop-repeat" class="danger" hidden>この週以降を削除</button>
+        <button class="primary" type="submit">保存</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
